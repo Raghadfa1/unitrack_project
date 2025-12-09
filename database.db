@@ -1,0 +1,44 @@
+-- Create database if not exists
+CREATE DATABASE IF NOT EXISTS unitrack_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE unitrack_db;
+
+-- Users table
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tasks table
+CREATE TABLE IF NOT EXISTS tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    due_date DATE NOT NULL,
+    category ENUM('assignment', 'quiz', 'exam', 'project', 'lab', 'other') NOT NULL DEFAULT 'assignment',
+    priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
+    grade_weight INT DEFAULT 0,
+    color VARCHAR(20),
+    status ENUM('pending', 'completed') DEFAULT 'pending',
+    reminder_sent BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Reminders table
+CREATE TABLE IF NOT EXISTS reminders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    task_id INT NOT NULL,
+    reminder_time TIMESTAMP NOT NULL,
+    sent BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+);
+
+-- Indexes for better performance
+CREATE INDEX idx_user_id ON tasks(user_id);
+CREATE INDEX idx_due_date ON tasks(due_date);
+CREATE INDEX idx_status ON tasks(status);
